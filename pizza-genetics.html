@@ -337,6 +337,77 @@ input[type=range] {
 }
 .gen-pulse { animation: genPulse 0.5s ease; }
 
+/* ── Mobile layout ── */
+@media (max-width: 800px) {
+  h1 { font-size: 1.25em; }
+  .subtitle { font-size: 0.76em; }
+
+  .main-container {
+    grid-template-columns: 1fr;
+    padding: 8px;
+    gap: 10px;
+  }
+
+  /* Reorder: population first (visual), then process, then archive */
+  #populationPanel { order: 1; }
+  #processPanel    { order: 2; }
+  #archivePanel    { order: 3; }
+
+  .stat-val { font-size: 1.2em; }
+
+  .process-step { padding: 7px 10px; gap: 8px; }
+  .step-icon { font-size: 1.65em; width: 36px; }
+  .step-body h3 { font-size: 0.82em; }
+  .step-body p { font-size: 0.71em; }
+  .weismann-note { font-size: 0.71em; }
+
+  .epi-marks { flex-direction: row; flex-wrap: wrap; }
+  .epi-mark  { flex: 1; min-width: 140px; }
+
+  .controls { padding: 8px 10px; gap: 8px; }
+  .ctrl-group[style*="border-left"] { border-left: none !important; padding-left: 0 !important; }
+}
+
+/* Mobile-only settings toggle button */
+.mobile-toggle {
+  display: none;
+  background: rgba(255,255,255,0.07);
+  color: #ffc87a;
+  border: 1px solid rgba(255,180,60,0.3);
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 0.85em;
+  font-family: Georgia, serif;
+  cursor: pointer;
+  min-height: 44px;
+}
+@media (max-width: 800px) {
+  .mobile-toggle { display: flex; align-items: center; gap: 6px; }
+}
+
+/* Slider groups — collapsible on mobile */
+.settings-sliders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-end;
+  justify-content: center;
+}
+@media (max-width: 800px) {
+  .settings-sliders {
+    display: none;
+    width: 100%;
+    padding: 10px 0 4px;
+    border-top: 1px solid rgba(255,180,60,0.15);
+    gap: 12px;
+  }
+  .settings-sliders.open { display: flex; }
+  .settings-sliders .ctrl-group { min-width: 140px; }
+  input[type=range] { width: 140px; }
+  .range-labels { width: 140px; }
+  .btn { min-height: 44px; padding: 11px 16px; }
+}
+
 </style>
 </head>
 <body>
@@ -512,49 +583,54 @@ input[type=range] {
 <!-- ══════════════ CONTROLS ══════════════ -->
 <div class="controls">
 
+  <!-- Action buttons — always visible -->
   <div class="ctrl-group">
     <button class="btn" id="playBtn" onclick="togglePlay()">▶ Play</button>
   </div>
-
   <div class="ctrl-group">
     <button class="btn green" onclick="stepOnce()">⏭ Step</button>
   </div>
-
   <div class="ctrl-group">
     <button class="btn" onclick="resetSim()">↺ Reset</button>
   </div>
-
   <div class="ctrl-group">
     <button class="btn purple" onclick="triggerMutation()">☢️ Mutate!</button>
-    <span class="ctrl-hint">Introduce pineapple allele</span>
+    <span class="ctrl-hint">Pineapple allele</span>
   </div>
 
-  <div class="ctrl-group" style="border-left:1px solid rgba(255,180,60,0.2);padding-left:18px">
-    <label>Speed</label>
-    <input type="range" id="speedSlider" min="1" max="12" value="3" oninput="updateSpeed(this)">
-    <span class="range-val" id="speedVal">3×</span>
-  </div>
+  <!-- Mobile-only: toggle sliders -->
+  <button class="mobile-toggle" id="settingsToggle" onclick="toggleSettings()">⚙️ Settings ▼</button>
 
-  <div class="ctrl-group">
-    <label>Customer Preference</label>
-    <div class="range-labels"><span>Classic</span><span>Adventurous</span></div>
-    <input type="range" id="envSlider" min="0" max="100" value="30" oninput="updateEnv(this)">
-    <span class="range-val" id="envVal">30%</span>
-  </div>
+  <!-- Sliders: always shown on desktop, collapsible on mobile -->
+  <div class="settings-sliders" id="settingsSliders">
 
-  <div class="ctrl-group">
-    <label>Kitchen Stress <span style="color:#aaa">(Plasticity)</span></label>
-    <div class="range-labels"><span>Calm</span><span>Chaotic</span></div>
-    <input type="range" id="stressSlider" min="0" max="100" value="15" oninput="updateStress(this)">
-    <span class="range-val" id="stressVal">Low</span>
-  </div>
+    <div class="ctrl-group" style="border-left:1px solid rgba(255,180,60,0.2);padding-left:18px">
+      <label>Speed</label>
+      <input type="range" id="speedSlider" min="1" max="12" value="3" oninput="updateSpeed(this)">
+      <span class="range-val" id="speedVal">3×</span>
+    </div>
 
-  <div class="ctrl-group">
-    <label>Mutation Rate</label>
-    <input type="range" id="mutSlider" min="0" max="8" value="2" oninput="updateMut(this)">
-    <span class="range-val" id="mutVal">2%</span>
-  </div>
+    <div class="ctrl-group">
+      <label>Customer Preference</label>
+      <div class="range-labels"><span>Classic</span><span>Adventurous</span></div>
+      <input type="range" id="envSlider" min="0" max="100" value="30" oninput="updateEnv(this)">
+      <span class="range-val" id="envVal">30%</span>
+    </div>
 
+    <div class="ctrl-group">
+      <label>Kitchen Stress <span style="color:#aaa">(Plasticity)</span></label>
+      <div class="range-labels"><span>Calm</span><span>Chaotic</span></div>
+      <input type="range" id="stressSlider" min="0" max="100" value="15" oninput="updateStress(this)">
+      <span class="range-val" id="stressVal">Low</span>
+    </div>
+
+    <div class="ctrl-group">
+      <label>Mutation Rate</label>
+      <input type="range" id="mutSlider" min="0" max="8" value="2" oninput="updateMut(this)">
+      <span class="range-val" id="mutVal">2%</span>
+    </div>
+
+  </div>
 </div>
 
 <script>
@@ -1000,6 +1076,13 @@ function updateStress(el) {
 function updateMut(el) {
   state.mutRate = parseInt(el.value) / 100;
   document.getElementById('mutVal').textContent = el.value + '%';
+}
+
+function toggleSettings() {
+  const sliders = document.getElementById('settingsSliders');
+  const btn = document.getElementById('settingsToggle');
+  const open = sliders.classList.toggle('open');
+  btn.textContent = open ? '⚙️ Settings ▲' : '⚙️ Settings ▼';
 }
 
 function toggleEpi(key) {
