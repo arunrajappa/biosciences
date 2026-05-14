@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Workbench — Chem Lab{% endblock %}
+
+{% block extra_head %}
+<style>
+  .site-main { padding: 0; display: flex; flex-direction: column; height: calc(100vh - 56px); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="workbench-layout">
+
+  <!-- Toolbar -->
+  <div class="wb-toolbar">
+    <div class="wb-toolbar-left">
+      <button class="btn btn-sm btn-ghost" onclick="wbUndo()" title="Undo (Ctrl+Z)">↩ Undo</button>
+      <button class="btn btn-sm btn-ghost" onclick="wbClear()" title="Clear all">✕ Clear</button>
+      <button class="btn btn-sm btn-ghost" onclick="wbAutoHydrogen()" title="Fill remaining valence with H">+ Auto-H</button>
+    </div>
+    <div class="wb-toolbar-center">
+      <span class="toolbar-label">Bond:</span>
+      <button class="bond-btn active" id="bond-1" onclick="wbSetBondOrder(1)" title="Single bond">─ Single</button>
+      <button class="bond-btn" id="bond-2" onclick="wbSetBondOrder(2)" title="Double bond">═ Double</button>
+      <button class="bond-btn" id="bond-3" onclick="wbSetBondOrder(3)" title="Triple bond">≡ Triple</button>
+    </div>
+    <div class="wb-toolbar-right">
+      <span class="toolbar-hint" id="toolbar-hint">Click an element below to add it, then click atoms to bond them.</span>
+    </div>
+  </div>
+
+  <!-- Main area -->
+  <div class="wb-main">
+
+    <!-- Sidebar: atom info + molecule panel -->
+    <aside class="wb-sidebar">
+      <div class="sidebar-section" id="atom-info-panel">
+        <div class="sidebar-empty">
+          <span class="sidebar-empty-icon">⚛️</span>
+          <p>Click an atom on the workbench to see its details</p>
+        </div>
+      </div>
+
+      <div class="sidebar-section" id="molecule-panel">
+        <h3 class="sidebar-title">Recognized Molecules</h3>
+        <div id="molecule-list">
+          <div class="sidebar-empty">
+            <span class="sidebar-empty-icon">✨</span>
+            <p>Build a complete molecule to see it identified here</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 class="sidebar-title">How to use</h3>
+        <ul class="how-to-list">
+          <li><strong>Add atom:</strong> click element tray below</li>
+          <li><strong>Move atom:</strong> drag it</li>
+          <li><strong>Bond atoms:</strong> click one, then click another</li>
+          <li><strong>Delete atom:</strong> right-click it</li>
+          <li><strong>Delete bond:</strong> right-click it</li>
+          <li><strong>Bond order:</strong> use toolbar above</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Canvas -->
+    <div class="wb-canvas-wrap" id="canvas-wrap">
+      <svg id="workbench-svg" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+        <defs>
+          <pattern id="grid-dots" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+            <circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.08)"/>
+          </pattern>
+          <filter id="glow-green">
+            <feGaussianBlur stdDeviation="4" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="glow-gold">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid-dots)"/>
+        <g id="bonds-layer"></g>
+        <g id="atoms-layer"></g>
+      </svg>
+
+      <!-- Floating toast messages -->
+      <div id="wb-toast" class="wb-toast hidden"></div>
+
+      <!-- Celebration overlay -->
+      <div id="wb-celebration" class="wb-celebration hidden">
+        <div class="celebration-card">
+          <div class="celebration-formula" id="cel-formula"></div>
+          <div class="celebration-name" id="cel-name"></div>
+          <div class="celebration-msg" id="cel-msg"></div>
+          <div class="celebration-fact" id="cel-fact"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elements tray -->
+  <div class="wb-tray">
+    <div class="tray-header">
+      <span class="tray-title">Elements</span>
+      <div class="tray-filters" id="tray-filters">
+        <button class="tray-filter active" onclick="wbTrayFilter('all', this)">All</button>
+        <button class="tray-filter" onclick="wbTrayFilter('nonmetal', this)">Nonmetals</button>
+        <button class="tray-filter" onclick="wbTrayFilter('halogen', this)">Halogens</button>
+        <button class="tray-filter" onclick="wbTrayFilter('metal', this)">Metals</button>
+        <button class="tray-filter" onclick="wbTrayFilter('noble_gas', this)">Noble Gases</button>
+      </div>
+      <a href="{% url 'chem_lab:periodic_table' %}" class="tray-pt-link" target="_blank">Full Periodic Table ↗</a>
+    </div>
+    <div class="tray-elements" id="element-tray"></div>
+  </div>
+</div>
+
+<!-- Inject data -->
+<script>
+const ELEMENTS_DATA = {{ elements_json|safe }};
+const MOLECULES_DATA = {{ molecules_json|safe }};
+</script>
+<script src="{% static 'js/workbench.js' %}"></script>
+{% endblock %}

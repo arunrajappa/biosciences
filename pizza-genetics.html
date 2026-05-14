@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizza Genetics — A Living Simulation</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Georgia', serif;
+  background: #12090300;
+  background: linear-gradient(160deg, #1a0d02 0%, #0d0d1a 100%);
+  color: #fef3e2;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Header ── */
+header {
+  text-align: center;
+  padding: 18px 24px;
+  background: linear-gradient(135deg, #2d1104, #1a0a2e);
+  border-bottom: 2px solid #c06000;
+}
+h1 { font-size: 1.9em; color: #ffd166; letter-spacing: 0.02em; }
+.subtitle { color: #ffb86c; margin-top: 5px; font-size: 0.88em; font-style: italic; }
+
+/* ── Main layout ── */
+.main-container {
+  display: grid;
+  grid-template-columns: 270px 1fr 380px;
+  gap: 14px;
+  padding: 14px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.panel {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,180,60,0.18);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.panel h2 {
+  color: #ffd166;
+  font-size: 1.0em;
+  margin-bottom: 10px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,180,60,0.25);
+  padding-bottom: 8px;
+}
+
+/* ── Archive / Bookshelf ── */
+.bookshelf {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.recipe-book {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.07);
+  transition: border-color 0.3s;
+}
+
+.book-spine {
+  width: 22px;
+  height: 54px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85em;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 6px rgba(0,0,0,0.4);
+}
+
+.book-info { flex: 1; min-width: 0; }
+.book-name { font-size: 0.88em; font-weight: bold; }
+.book-desc { font-size: 0.72em; color: #aaa; margin-top: 1px; }
+.book-freq { font-size: 0.76em; color: #ffc87a; margin-top: 3px; }
+.book-bar-track {
+  height: 5px; background: rgba(255,255,255,0.08);
+  border-radius: 3px; margin-top: 3px; overflow: hidden;
+}
+.book-bar { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.book-fit { font-size: 0.7em; color: #888; margin-top: 2px; }
+
+/* ── Epigenetics ── */
+.epi-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,180,60,0.2);
+}
+.epi-title { font-size: 0.85em; color: #ffd166; font-weight: bold; margin-bottom: 6px; }
+.epi-desc { font-size: 0.73em; color: #aaa; margin-bottom: 8px; line-height: 1.4; }
+.epi-marks { display: flex; flex-direction: column; gap: 5px; }
+
+.epi-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  font-size: 0.8em;
+  transition: all 0.2s;
+  opacity: 0.55;
+  user-select: none;
+}
+.epi-mark:hover { opacity: 0.85; }
+.epi-mark.active { opacity: 1; box-shadow: 0 0 8px rgba(255,255,255,0.2); }
+
+/* ── Process / Central Dogma ── */
+.stats-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.stat-box {
+  flex: 1;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,180,60,0.15);
+  border-radius: 8px;
+  padding: 8px;
+  text-align: center;
+}
+.stat-val { font-size: 1.5em; font-weight: bold; color: #ffd166; display: block; }
+.stat-lbl { font-size: 0.7em; color: #999; }
+
+.process-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.process-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  transition: all 0.4s ease;
+  opacity: 0.35;
+}
+.process-step.active {
+  opacity: 1;
+  background: rgba(255,200,80,0.08);
+  border-color: rgba(255,180,60,0.4);
+  box-shadow: 0 0 12px rgba(255,150,0,0.1);
+}
+.process-step.done {
+  opacity: 0.65;
+  background: rgba(50,200,80,0.06);
+  border-color: rgba(50,200,80,0.25);
+}
+.step-icon { font-size: 2.2em; line-height: 1; flex-shrink: 0; width: 48px; text-align: center; }
+.step-body h3 { font-size: 0.88em; color: #ffd166; margin-bottom: 3px; }
+.step-body p { font-size: 0.76em; color: #ccc; line-height: 1.4; }
+.step-tag {
+  display: inline-block;
+  background: rgba(255,180,60,0.15);
+  border: 1px solid rgba(255,180,60,0.3);
+  color: #ffd166;
+  font-size: 0.68em;
+  padding: 1px 7px;
+  border-radius: 9px;
+  margin-top: 4px;
+}
+
+.arrow-connector {
+  text-align: center;
+  color: rgba(255,180,60,0.4);
+  font-size: 1.1em;
+  margin: 1px 0;
+}
+
+.event-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(255,200,80,0.07);
+  border: 1px solid rgba(255,180,60,0.25);
+  border-radius: 10px;
+  font-size: 0.82em;
+  color: #ffd166;
+  min-height: 56px;
+  line-height: 1.5;
+}
+
+/* Weismann barrier note */
+.weismann-note {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: rgba(100,50,200,0.1);
+  border-left: 3px solid rgba(150,80,255,0.5);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.74em;
+  color: #c8b0ff;
+  line-height: 1.4;
+}
+
+/* ── Population Panel ── */
+#popGrid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.rest-cell {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1em;
+  border: 2px solid rgba(255,255,255,0.08);
+  cursor: pointer;
+  transition: transform 0.15s;
+  position: relative;
+}
+.rest-cell:hover { transform: scale(1.25); z-index: 10; }
+.rest-cell.new-born { animation: popIn 0.4s ease; }
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.chart-label {
+  font-size: 0.78em; color: #ffc87a; text-align: center; margin-bottom: 4px;
+}
+#freqCanvas {
+  width: 100%;
+  height: 130px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,180,60,0.15);
+}
+
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+  justify-content: center;
+}
+.legend-pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.73em;
+  padding: 3px 9px;
+  border-radius: 12px;
+  border: 1px solid;
+}
+
+/* ── Controls ── */
+.controls {
+  background: rgba(0,0,0,0.35);
+  border-top: 2px solid rgba(255,140,0,0.25);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.ctrl-group label {
+  font-size: 0.72em;
+  color: #ffc87a;
+  white-space: nowrap;
+}
+.ctrl-hint {
+  font-size: 0.66em;
+  color: #888;
+  text-align: center;
+}
+
+.btn {
+  background: linear-gradient(135deg, #b85a00, #7a2e00);
+  color: #fef3e2;
+  border: 1px solid rgba(255,140,60,0.4);
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88em;
+  font-family: Georgia, serif;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.btn:hover { background: linear-gradient(135deg, #d06a00, #923500); transform: translateY(-1px); }
+.btn.green { background: linear-gradient(135deg, #1a6b2a, #0d4018); border-color: rgba(60,200,80,0.3); }
+.btn.green:hover { background: linear-gradient(135deg, #237a33, #104d1e); }
+.btn.purple { background: linear-gradient(135deg, #6a1aaa, #3d0d70); border-color: rgba(160,80,255,0.4); }
+.btn.purple:hover { background: linear-gradient(135deg, #7a2abb, #4d1080); }
+
+input[type=range] {
+  width: 110px;
+  accent-color: #ffd166;
+  cursor: pointer;
+}
+.range-labels {
+  display: flex;
+  justify-content: space-between;
+  width: 110px;
+  font-size: 0.62em;
+  color: #888;
+}
+.range-val { font-size: 0.75em; color: #ffd166; }
+
+/* Mutation flash */
+@keyframes mutFlash {
+  0%   { box-shadow: 0 0 0 rgba(180,80,255,0); }
+  30%  { box-shadow: 0 0 30px rgba(180,80,255,0.6); }
+  100% { box-shadow: 0 0 0 rgba(180,80,255,0); }
+}
+.mut-flash { animation: mutFlash 0.8s ease; }
+
+@keyframes genPulse {
+  0%   { background: rgba(255,200,80,0.0); }
+  40%  { background: rgba(255,200,80,0.12); }
+  100% { background: rgba(255,200,80,0.0); }
+}
+.gen-pulse { animation: genPulse 0.5s ease; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍕 The Pizza Genetics Archive &nbsp;🧬</h1>
+  <p class="subtitle">
+    A living simulation of natural selection, allele frequency, epigenetics, and evolution — told through pizza
+  </p>
+</header>
+
+<div class="main-container">
+
+  <!-- ══════════════ LEFT — ARCHIVE / GENOME ══════════════ -->
+  <div class="panel" id="archivePanel">
+    <h2>📚 The Recipe Archive <span style="font-size:0.8em;color:#aaa">(Genome)</span></h2>
+
+    <p style="font-size:0.75em;color:#ccc;margin-bottom:10px;line-height:1.45">
+      Every restaurant's DNA is a copy of this archive.
+      Each <strong style="color:#ffd166">recipe</strong> is a gene;
+      each <strong style="color:#ffd166">version</strong> of the recipe is an allele.
+      The bar shows how common each allele is.
+    </p>
+
+    <div class="bookshelf" id="bookshelf"></div>
+
+    <!-- Epigenetics -->
+    <div class="epi-section">
+      <div class="epi-title">📎 Epigenetic Marks</div>
+      <p class="epi-desc">
+        Sticky notes on the recipe book — they don't change the text,
+        but they change how often and how strongly a recipe gets read.
+        Click to toggle:
+      </p>
+      <div class="epi-marks">
+        <div class="epi-mark" id="epi-boost" style="background:#2d2200;border-color:#f39c12;" onclick="toggleEpi('boost')">
+          <span>📌</span>
+          <div>
+            <div style="color:#f39c12;font-weight:bold">Expression Boost</div>
+            <div style="font-size:0.85em;color:#aaa">Recipe used more often → +30% fitness</div>
+          </div>
+        </div>
+        <div class="epi-mark" id="epi-suppress" style="background:#001a2d;border-color:#3498db;" onclick="toggleEpi('suppress')">
+          <span>🔵</span>
+          <div>
+            <div style="color:#3498db;font-weight:bold">Methylation Suppression</div>
+            <div style="font-size:0.85em;color:#aaa">Gene silenced → −30% fitness</div>
+          </div>
+        </div>
+        <div class="epi-mark" id="epi-stress" style="background:#1a0d00;border-color:#e67e22;" onclick="toggleEpi('stress')">
+          <span>🌡️</span>
+          <div>
+            <div style="color:#e67e22;font-weight:bold">Heat-Shock Response</div>
+            <div style="font-size:0.85em;color:#aaa">Kitchen stress amplifies phenotypic plasticity</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ CENTER — PROCESS ══════════════ -->
+  <div class="panel" id="processPanel">
+    <h2>⚙️ From Recipe to Pizza <span style="font-size:0.8em;color:#aaa">(Central Dogma)</span></h2>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-val" id="genVal">0</span>
+        <span class="stat-lbl">Generation</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val" id="popVal">40</span>
+        <span class="stat-lbl">Restaurants</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val" id="domVal">🍕</span>
+        <span class="stat-lbl">Dominant Allele</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val" id="fixVal">—</span>
+        <span class="stat-lbl">Fixation</span>
+      </div>
+    </div>
+
+    <div class="process-flow">
+
+      <div class="process-step" id="s0">
+        <div class="step-icon">📚</div>
+        <div class="step-body">
+          <h3>Genome — The Full Archive</h3>
+          <p>The complete recipe collection. Every possible instruction for building a pizza is stored here.
+            Only certain recipes are active in a given cell.</p>
+          <span class="step-tag">DNA double helix</span>
+        </div>
+      </div>
+
+      <div class="arrow-connector">↓ <span style="font-size:0.75em">Transcription</span></div>
+
+      <div class="process-step" id="s1">
+        <div class="step-icon">📄</div>
+        <div class="step-body">
+          <h3>mRNA — The Photocopy</h3>
+          <p>The relevant recipe page is photocopied and handed to the kitchen.
+            The <em>original book stays untouched</em> — customers never rewrite it.
+            This is the <strong style="color:#ffd166">Weismann barrier</strong>.</p>
+          <span class="step-tag">DNA → mRNA</span>
+        </div>
+      </div>
+
+      <div class="arrow-connector">↓ <span style="font-size:0.75em">Translation</span></div>
+
+      <div class="process-step" id="s2">
+        <div class="step-icon">👨‍🍳</div>
+        <div class="step-body">
+          <h3>Translation — The Chef Cooks</h3>
+          <p>The chef (ribosome) reads the photocopy and assembles the pizza.
+            The same recipe can produce different results depending on oven, ingredients, and kitchen stress
+            — this is <strong style="color:#ffd166">phenotypic plasticity</strong>.</p>
+          <span class="step-tag">mRNA → Protein</span>
+        </div>
+      </div>
+
+      <div class="arrow-connector">↓</div>
+
+      <div class="process-step" id="s3">
+        <div class="step-icon" id="phenoIcon">🍕</div>
+        <div class="step-body">
+          <h3>Phenotype — The Finished Pizza</h3>
+          <p>The observable result. This is what customers see, taste, and judge.
+            The original recipe book has not changed — only the pizza on the plate.</p>
+          <span class="step-tag">Observable trait</span>
+        </div>
+      </div>
+
+      <div class="arrow-connector">↓ <span style="font-size:0.75em">Natural Selection</span></div>
+
+      <div class="process-step" id="s4">
+        <div class="step-icon">🧑‍💼</div>
+        <div class="step-body">
+          <h3>Selection — Customer Verdict</h3>
+          <p>Customers prefer certain pizzas. Successful restaurants franchise out (reproduce);
+            others close. Over generations, this shifts <strong style="color:#ffd166">allele frequencies</strong>.
+            That shift <em>is</em> evolution.</p>
+          <span class="step-tag">Fitness → Allele frequency change</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="weismann-note">
+      🛡️ <strong>Weismann barrier:</strong> Customer feedback never directly edits the recipe book.
+      Evolution works by changing <em>which</em> books get reproduced — not by rewriting them mid-life.
+    </div>
+
+    <div class="event-box" id="eventBox">
+      Press <strong>▶ Play</strong> to start the simulation, or <strong>⏭ Step</strong> for one generation at a time.
+    </div>
+  </div>
+
+  <!-- ══════════════ RIGHT — POPULATION ══════════════ -->
+  <div class="panel" id="populationPanel">
+    <h2>🏪 Restaurant Population</h2>
+
+    <div id="popGrid"></div>
+
+    <div class="chart-label">Allele Frequency Over Time</div>
+    <canvas id="freqCanvas"></canvas>
+
+    <div class="legend-row" id="legendRow"></div>
+  </div>
+
+</div>
+
+<!-- ══════════════ CONTROLS ══════════════ -->
+<div class="controls">
+
+  <div class="ctrl-group">
+    <button class="btn" id="playBtn" onclick="togglePlay()">▶ Play</button>
+  </div>
+
+  <div class="ctrl-group">
+    <button class="btn green" onclick="stepOnce()">⏭ Step</button>
+  </div>
+
+  <div class="ctrl-group">
+    <button class="btn" onclick="resetSim()">↺ Reset</button>
+  </div>
+
+  <div class="ctrl-group">
+    <button class="btn purple" onclick="triggerMutation()">☢️ Mutate!</button>
+    <span class="ctrl-hint">Introduce pineapple allele</span>
+  </div>
+
+  <div class="ctrl-group" style="border-left:1px solid rgba(255,180,60,0.2);padding-left:18px">
+    <label>Speed</label>
+    <input type="range" id="speedSlider" min="1" max="12" value="3" oninput="updateSpeed(this)">
+    <span class="range-val" id="speedVal">3×</span>
+  </div>
+
+  <div class="ctrl-group">
+    <label>Customer Preference</label>
+    <div class="range-labels"><span>Classic</span><span>Adventurous</span></div>
+    <input type="range" id="envSlider" min="0" max="100" value="30" oninput="updateEnv(this)">
+    <span class="range-val" id="envVal">30%</span>
+  </div>
+
+  <div class="ctrl-group">
+    <label>Kitchen Stress <span style="color:#aaa">(Plasticity)</span></label>
+    <div class="range-labels"><span>Calm</span><span>Chaotic</span></div>
+    <input type="range" id="stressSlider" min="0" max="100" value="15" oninput="updateStress(this)">
+    <span class="range-val" id="stressVal">Low</span>
+  </div>
+
+  <div class="ctrl-group">
+    <label>Mutation Rate</label>
+    <input type="range" id="mutSlider" min="0" max="8" value="2" oninput="updateMut(this)">
+    <span class="range-val" id="mutVal">2%</span>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════════════════
+//  ALLELE DEFINITIONS
+// ════════════════════════════════════════════════════════
+const A = {
+  neapolitan: {
+    id: 'neapolitan', name: 'Neapolitan', emoji: '🍕',
+    color: '#e74c3c', bg: 'rgba(231,76,60,0.12)',
+    desc: 'Classic, simple, traditional',
+    fitness(env, stress) {
+      // Thrives in classic-preferring markets; penalised in adventurous ones
+      return clamp(0.92 - env * 0.75 + stress * 0.05, 0.04, 0.98);
+    }
+  },
+  newYork: {
+    id: 'newYork', name: 'New York Style', emoji: '🗽',
+    color: '#3498db', bg: 'rgba(52,152,219,0.10)',
+    desc: 'Large, foldable, crowd-pleasing',
+    fitness(env, stress) {
+      return clamp(0.45 + env * 0.35 - stress * 0.05, 0.04, 0.98);
+    }
+  },
+  chicago: {
+    id: 'chicago', name: 'Chicago Deep Dish', emoji: '🏙️',
+    color: '#9b59b6', bg: 'rgba(155,89,182,0.10)',
+    desc: 'Deep, hearty, innovative',
+    fitness(env, stress) {
+      return clamp(0.15 + env * 0.7 + stress * 0.08, 0.04, 0.98);
+    }
+  },
+  detroit: {
+    id: 'detroit', name: 'Detroit Style', emoji: '🎸',
+    color: '#f39c12', bg: 'rgba(243,156,18,0.10)',
+    desc: 'Square, crispy, distinctive',
+    fitness(env, stress) {
+      return clamp(0.22 + env * 0.55 + stress * 0.12, 0.04, 0.98);
+    }
+  },
+  pineapple: {
+    id: 'pineapple', name: 'Pineapple Fusion', emoji: '🍍',
+    color: '#27ae60', bg: 'rgba(39,174,96,0.10)',
+    desc: 'Controversial mutation — divisive!',
+    fitness(env, stress) {
+      // Polarising: thrives only when adventurousness is high
+      return clamp(env > 0.62 ? 0.88 : 0.06 + env * 0.15, 0.04, 0.98);
+    }
+  }
+};
+
+const BASE_IDS = ['neapolitan', 'newYork', 'chicago', 'detroit'];
+const ALL_IDS  = [...BASE_IDS, 'pineapple'];
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ════════════════════════════════════════════════════════
+//  SIMULATION STATE
+// ════════════════════════════════════════════════════════
+const POP_SIZE = 40;
+
+let state = {
+  pop: [],
+  gen: 0,
+  env: 0.30,
+  stress: 0.15,
+  mutRate: 0.02,
+  isRunning: false,
+  speed: 3,
+  history: [],     // [{gen, freqs}]
+  epi: { boost: false, suppress: false, stress: false },
+  animStep: -1,
+};
+
+class Restaurant {
+  constructor(a1, a2) {
+    this.a1 = a1;
+    this.a2 = a2;
+  }
+  phenotype() {
+    const f1 = A[this.a1].fitness(state.env, state.stress);
+    const f2 = A[this.a2].fitness(state.env, state.stress);
+    return f1 >= f2 ? this.a1 : this.a2;
+  }
+  fitness() {
+    const f1 = A[this.a1].fitness(state.env, state.stress);
+    const f2 = A[this.a2].fitness(state.env, state.stress);
+    let base = (f1 + f2) / 2;
+    if (state.epi.boost)    base = Math.min(0.98, base * 1.30);
+    if (state.epi.suppress) base = base * 0.70;
+    if (state.epi.stress)   base = clamp(base * (1 + state.stress * 0.6), 0.04, 0.98);
+    return base;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════
+function initPop() {
+  const starts = { neapolitan: 0.45, newYork: 0.35, chicago: 0.14, detroit: 0.06 };
+  state.pop = [];
+  for (let i = 0; i < POP_SIZE; i++) {
+    state.pop.push(new Restaurant(wRandom(starts), wRandom(starts)));
+  }
+}
+
+function wRandom(weights) {
+  let r = Math.random() * Object.values(weights).reduce((a,b)=>a+b,0);
+  for (const [k, v] of Object.entries(weights)) { r -= v; if (r <= 0) return k; }
+  return Object.keys(weights)[0];
+}
+
+// ════════════════════════════════════════════════════════
+//  EVOLUTION
+// ════════════════════════════════════════════════════════
+function evolve() {
+  const fits = state.pop.map(r => r.fitness());
+  const total = fits.reduce((a,b)=>a+b, 0);
+
+  let mutOccurred = false;
+  const next = [];
+
+  for (let i = 0; i < POP_SIZE; i++) {
+    const p1 = pickParent(state.pop, fits, total);
+    const p2 = pickParent(state.pop, fits, total);
+    const a1 = Math.random() < 0.5 ? p1.a1 : p1.a2;
+    const a2 = Math.random() < 0.5 ? p2.a1 : p2.a2;
+    const child = new Restaurant(a1, a2);
+
+    if (Math.random() < state.mutRate) {
+      const m = ALL_IDS[Math.floor(Math.random() * ALL_IDS.length)];
+      if (Math.random() < 0.5) child.a1 = m; else child.a2 = m;
+      mutOccurred = true;
+    }
+    next.push(child);
+  }
+
+  state.pop = next;
+  state.gen++;
+  const freqs = alleleFreqs();
+  state.history.push({ gen: state.gen, freqs });
+
+  return { mutOccurred, freqs };
+}
+
+function pickParent(pop, fits, total) {
+  let r = Math.random() * total;
+  for (let i = 0; i < pop.length; i++) { r -= fits[i]; if (r <= 0) return pop[i]; }
+  return pop[pop.length - 1];
+}
+
+function alleleFreqs() {
+  const c = {};
+  for (const id of ALL_IDS) c[id] = 0;
+  let tot = 0;
+  for (const r of state.pop) { c[r.a1]++; c[r.a2]++; tot += 2; }
+  const f = {};
+  for (const id of ALL_IDS) f[id] = tot ? c[id] / tot : 0;
+  return f;
+}
+
+// ════════════════════════════════════════════════════════
+//  STEP ANIMATION
+// ════════════════════════════════════════════════════════
+let stepTimer = null;
+const STEP_IDS = ['s0','s1','s2','s3','s4'];
+
+function runStepAnim(phenoId) {
+  document.getElementById('phenoIcon').textContent = A[phenoId].emoji;
+  if (stepTimer) clearInterval(stepTimer);
+  let step = 0;
+  state.animStep = 0;
+  updateStepDisplay();
+
+  stepTimer = setInterval(() => {
+    step++;
+    state.animStep = step;
+    if (step < STEP_IDS.length) {
+      updateStepDisplay();
+    } else {
+      clearInterval(stepTimer);
+      stepTimer = null;
+      setTimeout(() => {
+        state.animStep = -1;
+        updateStepDisplay();
+      }, 600);
+    }
+  }, 320);
+}
+
+function updateStepDisplay() {
+  STEP_IDS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('active', 'done');
+    if (i < state.animStep) el.classList.add('done');
+    else if (i === state.animStep) el.classList.add('active');
+  });
+}
+
+// ════════════════════════════════════════════════════════
+//  RENDER
+// ════════════════════════════════════════════════════════
+function render(freqs, mutOccurred) {
+  if (!freqs) freqs = alleleFreqs();
+
+  renderGrid();
+  renderBookshelf(freqs);
+  renderChart();
+  updateStats(freqs, mutOccurred);
+}
+
+function renderGrid() {
+  const grid = document.getElementById('popGrid');
+  grid.innerHTML = '';
+  for (const r of state.pop) {
+    const pheno = r.phenotype();
+    const al = A[pheno];
+    const cell = document.createElement('div');
+    cell.className = 'rest-cell';
+    cell.style.background = al.bg;
+    cell.style.borderColor = al.color;
+    cell.textContent = al.emoji;
+    cell.title = `Alleles: ${r.a1} / ${r.a2}\nPhenotype: ${pheno}`;
+    grid.appendChild(cell);
+  }
+}
+
+function renderBookshelf(freqs) {
+  const shelf = document.getElementById('bookshelf');
+  shelf.innerHTML = '';
+
+  const sorted = ALL_IDS
+    .map(id => ({ id, freq: freqs[id] || 0 }))
+    .filter(x => x.freq >= 0.005)
+    .sort((a,b) => b.freq - a.freq);
+
+  if (sorted.length === 0) {
+    shelf.innerHTML = '<p style="color:#888;font-size:0.8em;text-align:center">Population extinct</p>';
+    return;
+  }
+
+  for (const { id, freq } of sorted) {
+    const al = A[id];
+    const currentFit = al.fitness(state.env, state.stress);
+    const stars = '★'.repeat(Math.round(currentFit * 5)) + '☆'.repeat(5 - Math.round(currentFit * 5));
+
+    const div = document.createElement('div');
+    div.className = 'recipe-book';
+    div.style.background = al.bg;
+    div.innerHTML = `
+      <div class="book-spine" style="background:${al.color};color:#fff">${al.emoji}</div>
+      <div class="book-info">
+        <div class="book-name" style="color:${al.color}">${al.name}</div>
+        <div class="book-desc">${al.desc}</div>
+        <div class="book-freq">${(freq*100).toFixed(1)}% of alleles</div>
+        <div class="book-bar-track">
+          <div class="book-bar" style="background:${al.color};width:${Math.round(freq*100)}%"></div>
+        </div>
+        <div class="book-fit" style="color:${al.color}aa">${stars} ${(currentFit*100).toFixed(0)}% fit</div>
+      </div>`;
+    shelf.appendChild(div);
+  }
+}
+
+function renderChart() {
+  const canvas = document.getElementById('freqCanvas');
+  const W = canvas.width  = canvas.offsetWidth  * (window.devicePixelRatio || 1);
+  const H = canvas.height = 130 * (window.devicePixelRatio || 1);
+  canvas.style.width  = canvas.offsetWidth  + 'px';
+  canvas.style.height = '130px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 1;
+  [0.25, 0.5, 0.75].forEach(y => {
+    ctx.beginPath(); ctx.moveTo(0, y*H); ctx.lineTo(W, y*H); ctx.stroke();
+  });
+
+  const hist = state.history;
+  if (hist.length < 2) {
+    ctx.fillStyle = '#ffc87a';
+    ctx.font = `${11 * (window.devicePixelRatio||1)}px Georgia`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Run the simulation to see allele frequencies over time', W/2, H/2);
+    return;
+  }
+
+  for (const id of ALL_IDS) {
+    const al = A[id];
+    const hasPresence = hist.some(h => h.freqs[id] > 0.01);
+    if (!hasPresence) continue;
+
+    ctx.strokeStyle = al.color;
+    ctx.lineWidth = 2 * (window.devicePixelRatio || 1);
+    ctx.beginPath();
+    hist.forEach((h, i) => {
+      const x = (i / (hist.length - 1)) * W;
+      const y = H - (h.freqs[id] || 0) * H;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+
+  // Axis labels
+  const dpr = window.devicePixelRatio || 1;
+  ctx.fillStyle = 'rgba(255,200,100,0.6)';
+  ctx.font = `${9*dpr}px Georgia`;
+  ctx.textAlign = 'left';
+  ctx.fillText('100%', 3, 10*dpr);
+  ctx.fillText(' 50%', 3, H/2 + 4*dpr);
+  ctx.fillText('   0%', 3, H - 3);
+  ctx.textAlign = 'right';
+  ctx.fillText(`Gen ${state.gen}`, W - 3, H - 3);
+}
+
+function updateStats(freqs, mutOccurred) {
+  document.getElementById('genVal').textContent = state.gen;
+  document.getElementById('popVal').textContent = state.pop.length;
+
+  const sorted = Object.entries(freqs).sort((a,b) => b[1]-a[1]);
+  const [topId, topFreq] = sorted[0];
+  document.getElementById('domVal').textContent = A[topId].emoji;
+
+  const fixedId = ALL_IDS.find(id => (freqs[id] || 0) > 0.97);
+  document.getElementById('fixVal').textContent = fixedId ? A[fixedId].emoji + ' Fixed' : '—';
+
+  // Event message
+  let msg = '';
+  if (mutOccurred) {
+    msg = `☢️ <strong>Mutation!</strong> A chef accidentally invented something new — a novel allele entered the gene pool. Will selection favour it or eliminate it?`;
+  } else if (topFreq > 0.78) {
+    msg = `🏆 <strong>${A[topId].name}</strong> ${A[topId].emoji} is dominating at <strong>${(topFreq*100).toFixed(0)}%</strong> frequency. Customer preferences are driving strong directional selection.`;
+  } else if (state.env < 0.25) {
+    msg = `🏛️ <strong>Classic market:</strong> Traditional tastes dominate. Neapolitan ${A.neapolitan.emoji} recipes thrive. Novel variants are being weeded out.`;
+  } else if (state.env > 0.72) {
+    msg = `🚀 <strong>Adventurous market:</strong> Customers want novelty! Classic recipes are fading; innovative variants are spreading through the population.`;
+  } else if ((freqs.pineapple||0) > 0.05) {
+    msg = `🍍 <strong>Pineapple Fusion</strong> is spreading${(freqs.pineapple||0)>0.2?' rapidly':' slowly'}! In this market environment it ${state.env>0.62?'has genuine fitness':'barely survives'}. Evolution in action!`;
+  } else {
+    msg = `⚖️ <strong>Balanced polymorphism</strong> — multiple alleles coexisting. No single variant dominates; the market supports diversity.`;
+  }
+
+  const el = document.getElementById('eventBox');
+  el.innerHTML = msg;
+}
+
+// ════════════════════════════════════════════════════════
+//  CONTROL ACTIONS
+// ════════════════════════════════════════════════════════
+let simTimer = null;
+
+function togglePlay() {
+  state.isRunning = !state.isRunning;
+  document.getElementById('playBtn').textContent = state.isRunning ? '⏸ Pause' : '▶ Play';
+  if (state.isRunning) runLoop(); else clearTimeout(simTimer);
+}
+
+function runLoop() {
+  if (!state.isRunning) return;
+  doStep();
+  const delay = Math.max(80, 1400 / state.speed);
+  simTimer = setTimeout(runLoop, delay);
+}
+
+function doStep() {
+  if (state.pop.length === 0) return;
+  const sample = state.pop[Math.floor(Math.random() * state.pop.length)];
+  runStepAnim(sample.phenotype());
+
+  const { mutOccurred, freqs } = evolve();
+
+  if (mutOccurred) {
+    document.getElementById('archivePanel').classList.add('mut-flash');
+    setTimeout(() => document.getElementById('archivePanel').classList.remove('mut-flash'), 800);
+  }
+  document.getElementById('processPanel').classList.add('gen-pulse');
+  setTimeout(() => document.getElementById('processPanel').classList.remove('gen-pulse'), 500);
+
+  render(freqs, mutOccurred);
+}
+
+function stepOnce() {
+  doStep();
+}
+
+function resetSim() {
+  if (state.isRunning) togglePlay();
+  clearTimeout(simTimer);
+  state.gen = 0;
+  state.history = [];
+  state.animStep = -1;
+  state.epi = { boost: false, suppress: false, stress: false };
+  updateEpiDisplay();
+  initPop();
+  document.getElementById('eventBox').innerHTML =
+    'Simulation reset. Press <strong>▶ Play</strong> to start, or <strong>⏭ Step</strong> for one generation.';
+  document.getElementById('domVal').textContent = '🍕';
+  document.getElementById('fixVal').textContent = '—';
+  updateStepDisplay();
+  render();
+}
+
+function triggerMutation() {
+  if (state.pop.length === 0) return;
+  // Inject pineapple into a random restaurant
+  const r = state.pop[Math.floor(Math.random() * state.pop.length)];
+  r.a1 = 'pineapple';
+
+  document.getElementById('eventBox').innerHTML =
+    '🍍 <strong>Manual Mutation!</strong> A daring chef invented Pineapple Fusion pizza. ' +
+    'One restaurant now carries the novel allele. Watch if it spreads or disappears!';
+
+  document.getElementById('archivePanel').classList.add('mut-flash');
+  setTimeout(() => document.getElementById('archivePanel').classList.remove('mut-flash'), 800);
+
+  render();
+}
+
+function updateSpeed(el) {
+  state.speed = parseInt(el.value);
+  document.getElementById('speedVal').textContent = state.speed + '×';
+}
+
+function updateEnv(el) {
+  state.env = parseInt(el.value) / 100;
+  document.getElementById('envVal').textContent = el.value + '%';
+  renderBookshelf(alleleFreqs());
+}
+
+function updateStress(el) {
+  state.stress = parseInt(el.value) / 100;
+  const labels = ['None','Low','Moderate','High','Extreme'];
+  document.getElementById('stressVal').textContent = labels[Math.floor(parseInt(el.value)/21)];
+}
+
+function updateMut(el) {
+  state.mutRate = parseInt(el.value) / 100;
+  document.getElementById('mutVal').textContent = el.value + '%';
+}
+
+function toggleEpi(key) {
+  state.epi[key] = !state.epi[key];
+  updateEpiDisplay();
+}
+
+function updateEpiDisplay() {
+  for (const [key] of Object.entries(state.epi)) {
+    const el = document.getElementById(`epi-${key}`);
+    if (el) el.classList.toggle('active', state.epi[key]);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  LEGEND
+// ════════════════════════════════════════════════════════
+function buildLegend() {
+  const row = document.getElementById('legendRow');
+  for (const id of ALL_IDS) {
+    const al = A[id];
+    const pill = document.createElement('div');
+    pill.className = 'legend-pill';
+    pill.style.background = al.bg;
+    pill.style.borderColor = al.color;
+    pill.style.color = al.color;
+    pill.innerHTML = `${al.emoji} <span>${al.name}</span>`;
+    row.appendChild(pill);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════════
+initPop();
+buildLegend();
+render();
+
+window.addEventListener('resize', () => renderChart());
+</script>
+</body>
+</html>

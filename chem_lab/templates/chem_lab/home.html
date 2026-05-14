@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Chem Lab — latebloomer{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-icon">🧪</div>
+    <h1>Chem Lab</h1>
+    <p class="hero-subtitle">
+      Build molecules by connecting atoms — just like a real molecular kit, but digital.
+      Learn how hydrogen, carbon, oxygen, and nitrogen join together to form the
+      molecules of life.
+    </p>
+    <a href="{% url 'chem_lab:workbench' %}" class="btn btn-primary btn-lg">Open the Workbench</a>
+    <a href="{% url 'chem_lab:periodic_table' %}" class="btn btn-outline btn-lg">Periodic Table</a>
+  </div>
+</div>
+
+<section class="features">
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚛️</div>
+      <h3>Real atomic data</h3>
+      <p>Every element has accurate atomic weight, valence electrons, and CPK color coding — the standard color scheme used in molecular biology.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔗</div>
+      <h3>Correct bonding rules</h3>
+      <p>Each atom tracks its available bonds. Carbon forms 4, oxygen 2, hydrogen 1 — the app won't let you violate valence.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">✨</div>
+      <h3>Molecule recognition</h3>
+      <p>Connect atoms in the right pattern and watch the molecule light up with its name, formula, and a biological fun fact.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📚</div>
+      <h3>Learn as you build</h3>
+      <p>Every element and molecule comes with a plain-English explanation — no chemistry degree required.</p>
+    </div>
+  </div>
+</section>
+
+<section class="quick-start">
+  <h2>Try these first</h2>
+  <div class="recipe-list">
+    <div class="recipe-card">
+      <span class="recipe-formula">H₂O</span>
+      <span class="recipe-name">Water</span>
+      <span class="recipe-hint">1× O + 2× H, single bonds</span>
+    </div>
+    <div class="recipe-card">
+      <span class="recipe-formula">CO₂</span>
+      <span class="recipe-name">Carbon Dioxide</span>
+      <span class="recipe-hint">1× C + 2× O, double bonds</span>
+    </div>
+    <div class="recipe-card">
+      <span class="recipe-formula">CH₄</span>
+      <span class="recipe-name">Methane</span>
+      <span class="recipe-hint">1× C + 4× H, single bonds</span>
+    </div>
+    <div class="recipe-card">
+      <span class="recipe-formula">N₂</span>
+      <span class="recipe-name">Nitrogen Gas</span>
+      <span class="recipe-hint">2× N, triple bond</span>
+    </div>
+    <div class="recipe-card">
+      <span class="recipe-formula">NH₃</span>
+      <span class="recipe-name">Ammonia</span>
+      <span class="recipe-hint">1× N + 3× H, single bonds</span>
+    </div>
+    <div class="recipe-card">
+      <span class="recipe-formula">C₂H₅OH</span>
+      <span class="recipe-name">Ethanol</span>
+      <span class="recipe-hint">2× C + 6× H + 1× O, chain</span>
+    </div>
+  </div>
+  <div class="cta-center">
+    <a href="{% url 'chem_lab:workbench' %}" class="btn btn-primary">Start Building →</a>
+  </div>
+</section>
+{% endblock %}

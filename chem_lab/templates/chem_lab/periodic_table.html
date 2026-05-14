@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static chem_tags %}
+
+{% block title %}Periodic Table — Chem Lab{% endblock %}
+
+{% block content %}
+<div class="pt-page">
+  <div class="pt-header">
+    <h1>Periodic Table of Elements</h1>
+    <p>Hover over any element to see its details. Click any element to add it to the workbench.</p>
+    <a href="{% url 'chem_lab:workbench' %}" class="btn btn-outline btn-sm">← Back to Workbench</a>
+  </div>
+
+  <div id="el-tooltip" class="el-tooltip hidden"></div>
+
+  <div class="pt-legend">
+    {% for cat, label in category_labels %}
+    <span class="legend-item cat-{{ cat }}">{{ label }}</span>
+    {% endfor %}
+  </div>
+
+  <div class="pt-grid-wrap">
+    <div class="pt-grid">
+      {% for row in rows %}
+        {% for group, el in row.cells %}
+          {% if el %}
+            <div class="element-cell cat-{{ el.category }}"
+                 style="grid-row: {{ row.period }}; grid-column: {{ group }}; background-color: {{ el.color_hex }};"
+                 data-symbol="{{ el.symbol }}"
+                 data-name="{{ el.name }}"
+                 data-number="{{ el.atomic_number }}"
+                 data-weight="{{ el.atomic_weight }}"
+                 data-bonds="{{ el.max_bonds }}"
+                 data-valence="{{ el.valence_electrons }}"
+                 data-category="{{ el.get_category_display }}"
+                 data-eneg="{{ el.electronegativity|default:'-' }}"
+                 data-desc="{{ el.description }}"
+                 onclick="addToWorkbench('{{ el.symbol }}')"
+                 onmouseenter="showTooltip(event, this)"
+                 onmouseleave="hideTooltip()">
+              <div class="cell-number">{{ el.atomic_number }}</div>
+              <div class="cell-symbol" style="color: {{ el.color_hex|text_color }};">{{ el.symbol }}</div>
+              <div class="cell-name">{{ el.name|truncatechars:7 }}</div>
+              <div class="cell-weight">{{ el.atomic_weight }}</div>
+            </div>
+          {% else %}
+            {% if row.period == 6 and group == 3 %}
+              <div style="grid-row:6; grid-column:3; display:flex; align-items:center; justify-content:center; font-size:9px; color:#484f58;">57-71↓</div>
+            {% elif row.period == 7 and group == 3 %}
+              <div style="grid-row:7; grid-column:3; display:flex; align-items:center; justify-content:center; font-size:9px; color:#484f58;">89-103↓</div>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+
+    {% if lanthanides %}
+    <div class="pt-lanthanides" style="margin-top:12px;">
+      <div class="f-block-label">Lanthanides (57–71)</div>
+      <div class="f-block-row">
+        {% for el in lanthanides %}
+        <div class="element-cell cat-lanthanide"
+             style="background-color: {{ el.color_hex }};"
+             data-symbol="{{ el.symbol }}" data-name="{{ el.name }}"
+             data-number="{{ el.atomic_number }}" data-weight="{{ el.atomic_weight }}"
+             data-bonds="{{ el.max_bonds }}" data-valence="{{ el.valence_electrons }}"
+             data-category="Lanthanide" data-eneg="{{ el.electronegativity|default:'-' }}"
+             data-desc="{{ el.description }}"
+             onmouseenter="showTooltip(event, this)" onmouseleave="hideTooltip()">
+          <div class="cell-number">{{ el.atomic_number }}</div>
+          <div class="cell-symbol" style="color: {{ el.color_hex|text_color }};">{{ el.symbol }}</div>
+          <div class="cell-name">{{ el.name|truncatechars:7 }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if actinides %}
+    <div class="pt-actinides" style="margin-top:8px;">
+      <div class="f-block-label">Actinides (89–103)</div>
+      <div class="f-block-row">
+        {% for el in actinides %}
+        <div class="element-cell cat-actinide"
+             style="background-color: {{ el.color_hex }};"
+             data-symbol="{{ el.symbol }}" data-name="{{ el.name }}"
+             data-number="{{ el.atomic_number }}" data-weight="{{ el.atomic_weight }}"
+             data-bonds="{{ el.max_bonds }}" data-valence="{{ el.valence_electrons }}"
+             data-category="Actinide" data-eneg="{{ el.electronegativity|default:'-' }}"
+             data-desc="{{ el.description }}"
+             onmouseenter="showTooltip(event, this)" onmouseleave="hideTooltip()">
+          <div class="cell-number">{{ el.atomic_number }}</div>
+          <div class="cell-symbol" style="color: {{ el.color_hex|text_color }};">{{ el.symbol }}</div>
+          <div class="cell-name">{{ el.name|truncatechars:7 }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function showTooltip(e, cell) {
+  const t = document.getElementById('el-tooltip');
+  t.innerHTML = `
+    <strong>${cell.dataset.symbol} &mdash; ${cell.dataset.name}</strong><br>
+    Z: ${cell.dataset.number} &nbsp;|&nbsp; Weight: ${cell.dataset.weight} g/mol<br>
+    Valence electrons: ${cell.dataset.valence} &nbsp;|&nbsp; Max bonds: ${cell.dataset.bonds}<br>
+    Electronegativity: ${cell.dataset.eneg} &nbsp;|&nbsp; ${cell.dataset.category}<br>
+    <em style="opacity:0.8;">${cell.dataset.desc}</em>
+  `;
+  const margin = 16;
+  const tw = 320;
+  let left = e.pageX + 12;
+  if (left + tw > window.innerWidth - margin) left = e.pageX - tw - 12;
+  t.style.left = left + 'px';
+  t.style.top  = (e.pageY + 12) + 'px';
+  t.classList.remove('hidden');
+}
+function hideTooltip() {
+  document.getElementById('el-tooltip').classList.add('hidden');
+}
+function addToWorkbench(symbol) {
+  sessionStorage.setItem('addElement', symbol);
+  window.location.href = "{% url 'chem_lab:workbench' %}";
+}
+</script>
+{% endblock %}

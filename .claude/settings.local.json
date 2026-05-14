@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m venv venv)",
+      "Bash(venv\\\\Scripts\\\\pip install *)",
+      "Bash(python -m pip install -r requirements.txt)",
+      "Bash(python manage.py makemigrations)",
+      "Bash(python manage.py migrate)",
+      "Bash(python manage.py makemigrations chem_lab)",
+      "Bash(python manage.py seed_data)",
+      "Bash(python manage.py runserver 8000)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/chem-lab/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/chem-lab/workbench/)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8000/chem-lab/periodic-table/)",
+      "Bash(curl -s http://localhost:8000/chem-lab/workbench/)",
+      "Bash(grep -o 'ELEMENTS_DATA = \\\\[.\\\\{0,80\\\\}')"
+    ]
+  }
+}
