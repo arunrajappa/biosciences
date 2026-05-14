@@ -3,23 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pizza Genetics</title>
+<title>PizzAlle's Pizzeria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --gold: #ffd166;
-  --amber: #ffb86c;
-  --dim: #ffc87a;
-  --bg: #1a0d02;
-  --bg2: rgba(255,255,255,0.03);
-  --border: rgba(255,180,60,0.18);
+  --gold:   #f5c842;
+  --amber:  #e8a030;
+  --dim:    #d4902a;
+  --cream:  #fdf0d8;
+  --muted:  #c8a87a;
+  --bg:     #120800;
+  --bg2:    rgba(255,235,180,0.04);
+  --border: rgba(220,150,40,0.22);
+  --red:    #c0392b;
+  --panel-bg: rgba(255,235,180,0.03);
 }
 
 body {
-  font-family: Georgia, serif;
-  background: linear-gradient(160deg, #1a0d02 0%, #0d0d1a 100%);
-  color: #fef3e2;
+  font-family: 'Nunito', 'Helvetica Neue', sans-serif;
+  background: radial-gradient(ellipse at top, #2a1005 0%, #0e0608 60%, #090510 100%);
+  color: var(--cream);
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -29,30 +36,43 @@ body {
 ═══════════════════════════════════════ */
 header {
   text-align: center;
-  padding: 14px 16px 10px;
-  background: linear-gradient(135deg, #2d1104, #1a0a2e);
-  border-bottom: 2px solid #c06000;
+  padding: 16px 16px 12px;
+  background: linear-gradient(160deg, #3a1206 0%, #1e0830 100%);
+  border-bottom: 3px solid var(--amber);
+  position: relative;
 }
-h1 { font-size: 1.7em; color: var(--gold); }
-.subtitle { color: var(--amber); margin-top: 4px; font-size: 0.85em; font-style: italic; }
+h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.9em;
+  color: var(--gold);
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 12px rgba(240,160,0,0.35);
+}
+.subtitle {
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 0.82em;
+  font-style: italic;
+  letter-spacing: 0.03em;
+}
 
 /* ═══════════════════════════════════════
    STATS STRIP (always visible)
 ═══════════════════════════════════════ */
 .stats-strip {
   display: flex;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0,0,0,0.55);
   border-bottom: 1px solid var(--border);
 }
 .sstat {
   flex: 1;
   text-align: center;
-  padding: 8px 4px;
+  padding: 9px 4px 7px;
   border-right: 1px solid var(--border);
 }
 .sstat:last-child { border-right: none; }
-.sstat-val { font-size: 1.3em; font-weight: bold; color: var(--gold); display: block; }
-.sstat-lbl { font-size: 0.65em; color: #999; }
+.sstat-val { font-size: 1.4em; font-weight: 700; color: var(--gold); display: block; font-family: 'Playfair Display', serif; }
+.sstat-lbl { font-size: 0.63em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
 
 /* ═══════════════════════════════════════
    DESKTOP: 3-column layout
@@ -67,18 +87,20 @@ h1 { font-size: 1.7em; color: var(--gold); }
 }
 
 .panel {
-  background: var(--bg2);
+  background: var(--panel-bg);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 16px;
 }
 .panel h2 {
+  font-family: 'Playfair Display', Georgia, serif;
   color: var(--gold);
-  font-size: 1.0em;
+  font-size: 1.05em;
   margin-bottom: 10px;
   text-align: center;
-  border-bottom: 1px solid rgba(255,180,60,0.25);
+  border-bottom: 1px solid rgba(220,150,40,0.25);
   padding-bottom: 8px;
+  letter-spacing: 0.02em;
 }
 
 /* ═══════════════════════════════════════
@@ -150,16 +172,18 @@ input[type=range] { width: 110px; accent-color: var(--gold); cursor: pointer; }
    PROCESS STEPS
 ═══════════════════════════════════════ */
 .process-flow { display: flex; flex-direction: column; gap: 2px; }
-.process-step { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; border-radius: 10px; border: 2px solid transparent; transition: all 0.4s ease; opacity: 0.35; }
-.process-step.active { opacity: 1; background: rgba(255,200,80,0.08); border-color: rgba(255,180,60,0.4); box-shadow: 0 0 12px rgba(255,150,0,0.1); }
-.process-step.done { opacity: 0.65; background: rgba(50,200,80,0.06); border-color: rgba(50,200,80,0.25); }
+.process-step { display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; border-radius: 10px; border: 2px solid rgba(220,150,40,0.1); transition: all 0.35s ease; opacity: 1; }
+.process-step.active { opacity: 1; background: rgba(245,200,66,0.09); border-color: rgba(220,150,40,0.5); box-shadow: 0 0 16px rgba(240,160,0,0.12); }
+.process-step.done   { opacity: 0.6; background: rgba(50,200,80,0.05); border-color: rgba(50,200,80,0.2); }
+/* dim non-active steps only while the animation is running */
+.process-flow.animating .process-step:not(.active):not(.done) { opacity: 0.22; }
 .step-icon { font-size: 2.2em; line-height: 1; flex-shrink: 0; width: 48px; text-align: center; }
-.step-body h3 { font-size: 0.88em; color: var(--gold); margin-bottom: 3px; }
-.step-body p { font-size: 0.76em; color: #ccc; line-height: 1.4; }
-.step-tag { display: inline-block; background: rgba(255,180,60,0.15); border: 1px solid rgba(255,180,60,0.3); color: var(--gold); font-size: 0.68em; padding: 1px 7px; border-radius: 9px; margin-top: 4px; }
-.arrow-connector { text-align: center; color: rgba(255,180,60,0.4); font-size: 1.1em; margin: 1px 0; }
-.weismann-note { margin-top: 10px; padding: 8px 12px; background: rgba(100,50,200,0.1); border-left: 3px solid rgba(150,80,255,0.5); border-radius: 0 8px 8px 0; font-size: 0.74em; color: #c8b0ff; line-height: 1.4; }
-.event-box { margin-top: 12px; padding: 10px 14px; background: rgba(255,200,80,0.07); border: 1px solid rgba(255,180,60,0.25); border-radius: 10px; font-size: 0.82em; color: var(--gold); min-height: 56px; line-height: 1.5; }
+.step-body h3 { font-family: 'Playfair Display', serif; font-size: 0.9em; color: var(--gold); margin-bottom: 4px; }
+.step-body p { font-size: 0.78em; color: var(--muted); line-height: 1.5; }
+.step-tag { display: inline-block; background: rgba(220,150,40,0.14); border: 1px solid rgba(220,150,40,0.3); color: var(--amber); font-size: 0.68em; padding: 1px 7px; border-radius: 9px; margin-top: 4px; font-weight: 600; letter-spacing: 0.04em; }
+.arrow-connector { text-align: center; color: rgba(220,150,40,0.35); font-size: 1.0em; margin: 1px 0; }
+.weismann-note { margin-top: 10px; padding: 9px 13px; background: rgba(80,30,180,0.12); border-left: 3px solid rgba(140,80,255,0.45); border-radius: 0 8px 8px 0; font-size: 0.75em; color: #c8b0ff; line-height: 1.45; }
+.event-box { margin-top: 12px; padding: 10px 14px; background: rgba(245,200,66,0.06); border: 1px solid rgba(220,150,40,0.22); border-radius: 10px; font-size: 0.82em; color: var(--amber); min-height: 52px; line-height: 1.5; }
 
 /* ═══════════════════════════════════════
    POPULATION GRID + CHART
@@ -211,30 +235,32 @@ input[type=range] { width: 110px; accent-color: var(--gold); cursor: pointer; }
   /* ── Mobile tab bar (top) ── */
   .mobile-tab-bar {
     display: flex;
-    background: rgba(0,0,0,0.5);
+    background: rgba(10,4,0,0.85);
     border-bottom: 2px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 50;
+    backdrop-filter: blur(6px);
   }
   .mob-tab {
     flex: 1;
-    padding: 10px 4px 8px;
+    padding: 10px 4px 9px;
     background: none;
     border: none;
-    color: #888;
-    font-family: Georgia, serif;
-    font-size: 0.75em;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.72em;
+    font-weight: 600;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    border-bottom: 2px solid transparent;
+    gap: 3px;
+    border-bottom: 3px solid transparent;
     touch-action: manipulation;
-    transition: all 0.15s;
+    transition: all 0.18s;
   }
-  .mob-tab .tab-icon { font-size: 1.4em; }
+  .mob-tab .tab-icon { font-size: 1.45em; }
   .mob-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
 
   /* ── Mobile action bar (bottom, fixed) ── */
@@ -242,36 +268,39 @@ input[type=range] { width: 110px; accent-color: var(--gold); cursor: pointer; }
     display: flex;
     position: fixed;
     bottom: 0; left: 0; right: 0;
-    background: rgba(10,5,0,0.96);
-    border-top: 2px solid rgba(255,140,0,0.3);
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-    gap: 8px;
+    background: rgba(8,3,0,0.97);
+    border-top: 2px solid var(--border);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    gap: 6px;
     z-index: 100;
+    backdrop-filter: blur(8px);
   }
   .mob-btn {
     flex: 1;
-    background: linear-gradient(135deg, #b85a00, #7a2e00);
-    color: #fef3e2;
-    border: 1px solid rgba(255,140,60,0.4);
+    background: linear-gradient(160deg, #7a3200, #4a1600);
+    color: var(--cream);
+    border: 1px solid rgba(220,130,40,0.35);
     border-radius: 10px;
-    padding: 10px 4px;
-    font-size: 0.8em;
-    font-family: Georgia, serif;
+    padding: 10px 2px;
+    font-size: 0.72em;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
     cursor: pointer;
     touch-action: manipulation;
-    min-height: 48px;
+    min-height: 52px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     line-height: 1.2;
+    letter-spacing: 0.02em;
   }
-  .mob-btn .btn-icon { font-size: 1.3em; }
-  .mob-btn.green  { background: linear-gradient(135deg, #1a6b2a, #0d4018); }
-  .mob-btn.purple { background: linear-gradient(135deg, #6a1aaa, #3d0d70); }
-  .mob-btn.gray   { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15); }
-  .mob-btn:active { transform: scale(0.95); }
+  .mob-btn .btn-icon { font-size: 1.3em; line-height: 1; }
+  .mob-btn.green  { background: linear-gradient(160deg, #165a22, #0a3514); border-color: rgba(60,180,80,0.35); }
+  .mob-btn.purple { background: linear-gradient(160deg, #541890, #300d58); border-color: rgba(140,60,220,0.4); }
+  .mob-btn.gray   { background: rgba(255,235,180,0.07); border-color: rgba(255,235,180,0.15); color: var(--muted); }
+  .mob-btn:active { transform: scale(0.94); opacity: 0.85; }
 
   /* Space at bottom of last panel for fixed action bar */
   .panel.tab-active { padding-bottom: 90px; }
@@ -332,8 +361,8 @@ input[type=range] { width: 110px; accent-color: var(--gold); cursor: pointer; }
 
 <!-- ══════════════ HEADER ══════════════ -->
 <header>
-  <h1>🍕 Pizza Genetics Archive 🧬</h1>
-  <p class="subtitle">Natural selection, allele frequency &amp; evolution — told through pizza</p>
+  <h1>🍕 PizzAlle's Pizzeria 🧬</h1>
+  <p class="subtitle">Where genetics meets gastronomy — natural selection, allele frequency &amp; evolution, told through pizza</p>
 </header>
 
 <!-- Stats strip (always visible) -->
@@ -647,11 +676,20 @@ let stepTimer=null;
 function runStepAnim(phenoId){
   document.getElementById('phenoIcon').textContent=A[phenoId].emoji;
   if(stepTimer)clearInterval(stepTimer);
+  const flow=document.querySelector('.process-flow');
+  flow.classList.add('animating');
   let step=0; state.animStep=0; updateStepDisplay();
   stepTimer=setInterval(()=>{
     step++; state.animStep=step;
     if(step<STEP_IDS.length){ updateStepDisplay(); }
-    else{ clearInterval(stepTimer); stepTimer=null; setTimeout(()=>{state.animStep=-1;updateStepDisplay();},600); }
+    else{
+      clearInterval(stepTimer); stepTimer=null;
+      setTimeout(()=>{
+        state.animStep=-1;
+        flow.classList.remove('animating');
+        updateStepDisplay();
+      },600);
+    }
   },320);
 }
 
